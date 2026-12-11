@@ -1,0 +1,11 @@
+# Cloudflare Workers 静态资源部署配置
+# 构建命令：npx wrangler deploy（在 Cloudflare 项目里默认就是这个）
+# 作用：告诉 wrangler 把 dist/ 目录当成整站静态资源上传
+
+name = "neuqzc-sheshibu-site"
+compatibility_date = "2026-12-11"
+
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
