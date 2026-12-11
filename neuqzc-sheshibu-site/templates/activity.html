@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block desc %}{{ a.summary or a.title }}{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <div class="detail-head">
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="seal">{{ a.category }}</span>
+      {% if a.is_sample %}<span class="badge-sample">示例数据</span>{% endif %}
+    </div>
+    <h1>{{ a.title }}</h1>
+    <div class="detail-meta">
+      <span>时间：{{ a.act_date|cn_date or '待补' }}</span>
+      <span>地点：{{ a.location or '待补' }}</span>
+      <span>参与：{{ a.participants }} 人次</span>
+      <span>服务时长：{{ a.service_hours }} 小时</span>
+    </div>
+  </div>
+
+  {% if a.cover %}
+  <div class="detail-cover">
+    <img src="{{ url_for('static', filename=a.cover) }}" alt="{{ a.title }}">
+  </div>
+  {% endif %}
+
+  <div class="detail-body prose">
+    {% if a.summary %}<p style="font-size:18px;color:var(--ink)">{{ a.summary }}</p>{% endif %}
+    {% if a.content %}
+      {% for para in a.content.split('\n') %}
+        {% if para.strip() %}<p>{{ para }}</p>{% endif %}
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  {% if related %}
+  <section class="section tight">
+    <div class="section-head"><div><h2 style="font-size:22px">同类活动</h2></div></div>
+    <div class="act-grid">
+      {% for r in related %}
+      <a class="act-card" href="{{ url_for('activity_detail', aid=r.id) }}">
+        <div class="thumb">
+          {% if r.cover %}
+            <img src="{{ url_for('static', filename=r.cover) }}" alt="{{ r.title }}">
+          {% else %}
+            <div class="ph"><b>{{ r.category[0] }}</b><span>{{ r.category }}</span></div>
+          {% endif %}
+        </div>
+        <h3>{{ r.title }}</h3>
+        <div class="meta"><span>{{ r.act_date or '' }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

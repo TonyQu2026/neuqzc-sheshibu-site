@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% block title %}三下乡流程{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>三下乡流程节点</h1>
+    <div class="sub">前台按阶段与排序展示，建议每个阶段 2—3 个节点</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>新增节点</h2>
+  <form method="post">
+    <div class="form-grid">
+      <div class="field">
+        <label for="stage">阶段</label>
+        <select id="stage" name="stage">
+          {% for s in stages %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort">排序（数字小的在前）</label>
+        <input id="sort" type="number" name="sort" value="{{ rows|length + 1 }}">
+      </div>
+      <div class="field full">
+        <label for="title">节点标题 *</label>
+        <input id="title" type="text" name="title" required placeholder="例如：院级立项答辩">
+      </div>
+      <div class="field full">
+        <label for="timing">时间说明</label>
+        <input id="timing" type="text" name="timing" placeholder="例如：每年 6 月上旬">
+      </div>
+      <div class="field full">
+        <label for="description">具体说明</label>
+        <textarea id="description" name="description" style="min-height:90px"
+                  placeholder="这一步要交什么、谁组织、注意什么"></textarea>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn" type="submit">添加节点</button></div>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>现有节点</h2>
+  <table class="data-table">
+    <thead><tr><th>阶段</th><th>排序</th><th>标题</th><th>时间</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.stage }}</td>
+        <td>{{ r.sort }}</td>
+        <td class="t">{{ r.title }}</td>
+        <td style="font-size:13px;color:var(--muted)">{{ r.timing or '—' }}</td>
+        <td class="ops">
+          <form method="post" action="{{ url_for('admin_timeline_delete', tid=r.id) }}"
+                onsubmit="return confirm('删除这个节点？')">
+            <button class="btn small danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="color:var(--muted)">还没有节点</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

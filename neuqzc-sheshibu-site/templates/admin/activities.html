@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}活动管理{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>活动管理</h1>
+    <div class="sub">共 {{ rows|length }} 条，前台按日期倒序展示</div>
+  </div>
+  <a class="btn" href="{{ url_for('admin_activity_form') }}">新增活动</a>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead>
+      <tr><th>活动名称</th><th>分类</th><th>日期</th><th>地点</th><th>参与</th><th>时长</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="t">{{ r.title }}{% if r.is_sample %}<span class="badge-sample">示例</span>{% endif %}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.act_date or '—' }}</td>
+        <td>{{ r.location or '—' }}</td>
+        <td>{{ r.participants }}</td>
+        <td>{{ r.service_hours }}</td>
+        <td class="ops">
+          <a class="btn small ghost" href="{{ url_for('admin_activity_form', aid=r.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin_activity_delete', aid=r.id) }}"
+                onsubmit="return confirm('删除「{{ r.title }}」？')">
+            <button class="btn small danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="color:var(--muted)">还没有活动记录，点右上角新增。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

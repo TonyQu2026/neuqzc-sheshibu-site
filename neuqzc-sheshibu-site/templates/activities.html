@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}活动风采{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>活动风采</h2>
+        <div class="sub">共 <span id="act-count">{{ total }}</span> 条记录，按活动日期倒序</div>
+      </div>
+    </div>
+
+    <form class="filters" method="get" action="{{ url_for('activities') }}">
+      <a class="chip {{ 'on' if not cat }}" data-cat="" data-year="" href="{{ url_for('activities', year=year, q=q) }}">全部</a>
+      {% for c in categories %}
+        <a class="chip {{ 'on' if cat == c }}" data-cat="{{ c }}"
+           href="{{ url_for('activities', cat=c, year=year, q=q) }}">{{ c }}</a>
+      {% endfor %}
+      {% if years %}
+      <span class="filter-sep"></span>
+      {% for y in years %}
+        <a class="chip {{ 'on' if year == y }}" data-year="{{ y }}" href="{{ url_for('activities', cat=cat, year=y, q=q) }}">{{ y }}</a>
+      {% endfor %}
+      {% endif %}
+      <div class="search-box">
+        <input type="text" name="q" value="{{ q }}" placeholder="搜索活动名称或地点">
+        <input type="hidden" name="cat" value="{{ cat }}">
+        <input type="hidden" name="year" value="{{ year }}">
+        <button class="btn small" type="submit">搜索</button>
+      </div>
+    </form>
+
+    {% if rows %}
+    <div class="act-grid">
+      {% for a in rows %}
+      <a class="act-card" href="{{ url_for('activity_detail', aid=a.id) }}"
+         data-cat="{{ a.category }}" data-year="{{ (a.act_date or '')[:4] }}"
+         data-text="{{ (a.title ~ ' ' ~ (a.summary or '') ~ ' ' ~ (a.location or ''))|lower }}">
+        <div class="thumb">
+          {% if a.cover %}
+            <img src="{{ url_for('static', filename=a.cover) }}" alt="{{ a.title }}">
+          {% else %}
+            <div class="ph"><b>{{ a.category[0] }}</b><span>{{ a.category }}</span></div>
+          {% endif %}
+        </div>
+        <div>
+          <span class="seal">{{ a.category }}</span>
+          {% if a.is_sample %}<span class="badge-sample">示例</span>{% endif %}
+        </div>
+        <h3>{{ a.title }}</h3>
+        <div class="meta">
+          <span>{{ a.act_date or '日期待补' }}</span>
+          <span>{{ a.location or '地点待补' }}</span>
+          <span>{{ a.participants }} 人参与</span>
+        </div>
+        <p class="desc">{{ a.summary or '' }}</p>
+      </a>
+      {% endfor %}
+    </div>
+
+    {% if pages > 1 %}
+    <div class="pager">
+      {% for p in range(1, pages + 1) %}
+        {% if p == page %}
+          <span class="on">{{ p }}</span>
+        {% else %}
+          <a href="{{ url_for('activities', cat=cat, year=year, q=q, page=p) }}">{{ p }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty">
+      <b>没有符合条件的活动</b>
+      换个筛选条件，或让管理员在后台新增记录。
+    </div>
+    {% endif %}
+
+    <div class="empty" id="act-empty" style="display:none">
+      <b>没有符合条件的活动</b>
+      换个筛选条件再看看。
+    </div>
+
+    <script src="{{ url_for('static', filename='js/filter.js') }}" defer></script>
+  </div>
+</section>
+{% endblock %}

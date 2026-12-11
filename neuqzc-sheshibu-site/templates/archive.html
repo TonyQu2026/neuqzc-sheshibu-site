@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}材料归档{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>材料归档</h2>
+        <div class="sub">通知文件、申报模板、结项材料与新闻稿，按年份与类型整理</div>
+      </div>
+    </div>
+
+    <form class="filters" method="get">
+      <a class="chip {{ 'on' if not mtype }}" data-type="" data-year="" href="{{ url_for('archive', year=year) }}">全部类型</a>
+      {% for t in material_types %}
+        <a class="chip {{ 'on' if mtype == t }}" data-type="{{ t }}" href="{{ url_for('archive', type=t, year=year) }}">{{ t }}</a>
+      {% endfor %}
+      {% if years %}
+      <span class="filter-sep"></span>
+      {% for y in years %}
+        <a class="chip {{ 'on' if year == y|string }}" data-year="{{ y }}" href="{{ url_for('archive', type=mtype, year=y) }}">{{ y }}</a>
+      {% endfor %}
+      {% endif %}
+    </form>
+
+    {% if rows %}
+    <div class="table-wrap">
+      <div class="frow" style="border-bottom:1px solid var(--red);font-size:12.5px;color:var(--muted);letter-spacing:.06em">
+        <div>材料名称</div><div>类型</div><div>年份</div><div>操作</div>
+      </div>
+      {% for m in rows %}
+      <div class="frow" data-type="{{ m.mtype }}" data-year="{{ m.year or '' }}">
+        <div class="t">
+          {{ m.title }}
+          {% if m.is_sample %}<span class="badge-sample">示例</span>{% endif %}
+          <span>{{ m.note or (m.term ~ '材料') }}</span>
+        </div>
+        <div class="ty">{{ m.mtype }}</div>
+        <div class="yr">{{ m.year or '—' }}</div>
+        <div>
+          {% if m.file_path or m.external_url %}
+            <a class="btn small ghost" href="{{ url_for('download', mid=m.id) }}">下载</a>
+          {% else %}
+            <span style="font-size:13px;color:var(--muted)">待上传</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <b>还没有归档材料</b>
+      {% if static_mode %}材料由部门审核后统一归档，需要某份文件可联系部门负责人。{% else %}管理员可在后台「材料归档」上传通知、模板、结项材料等文件，或填写外部链接。{% endif %}
+    </div>
+    {% endif %}
+
+    <p style="margin-top:32px;font-size:13px;color:var(--muted)">
+      提示：涉及个人信息的名册、身份证号、联系方式等材料不对外公开，请仅归档可公开版本。
+    </p>
+
+    <div class="empty" id="arch-empty" style="display:none">
+      <b>没有符合条件的材料</b>
+      换个筛选条件再看看。
+    </div>
+
+    <script src="{{ url_for('static', filename='js/filter.js') }}" defer></script>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}新闻动态{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>新闻动态</h2>
+        <div class="sub">部门与各实践团队的公众号推文，按发布时间倒序</div>
+      </div>
+    </div>
+
+    <form class="filters" method="get">
+      <span class="chip on">公众号推文</span>
+      <div class="search-box">
+        <input type="text" name="q" value="{{ q }}" placeholder="搜索标题、公众号或关键词">
+        <button class="btn small" type="submit">搜索</button>
+      </div>
+    </form>
+
+    {% if rows %}
+    <div class="news-list">
+      {% for n in rows %}
+      <a class="news-row" href="{{ n.url }}" target="_blank" rel="noopener"
+         data-text="{{ (n.title ~ ' ' ~ (n.account or '') ~ ' ' ~ (n.note or ''))|lower }}">
+        <div class="d">
+          <b>{{ (n.published_at or n.created_at or '0000-00-00')[8:10] }}</b>
+          {{ (n.published_at or n.created_at or '0000-00')[:7] }}
+        </div>
+        <div>
+          <h3>{{ n.title }}</h3>
+          <div class="src">
+            {{ n.account or '微信公众号' }}
+            {% if n.note %} · {{ n.note }}{% endif %}
+            {% if n.is_sample %}<span class="badge-sample">示例</span>{% endif %}
+          </div>
+        </div>
+        <div class="go">阅读原文 →</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <b>还没有收录推文</b>
+      {% if static_mode %}推文由部门统一整理后发布。{% else %}在后台「新闻动态 → 新增推文」里粘贴公众号文章链接（https://mp.weixin.qq.com/...），{% endif %}
+      {% if not static_mode %}标题与公众号名称可自动或手动填写，保存后即出现在这里。{% endif %}
+    </div>
+    {% endif %}
+
+    <div class="empty" id="news-empty" style="display:none">
+      <b>没有匹配的推文</b>
+      换个关键词试试。
+    </div>
+
+    <script src="{{ url_for('static', filename='js/filter.js') }}" defer></script>
+  </div>
+</section>
+{% endblock %}

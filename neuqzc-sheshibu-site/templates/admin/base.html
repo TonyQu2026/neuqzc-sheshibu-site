@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}后台{% endblock %} · {{ site_name }}管理</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+<div class="admin-shell">
+  <aside class="admin-side">
+    <a class="brand" href="{{ url_for('admin_dashboard') }}">
+      <span class="mark">志愿</span>
+      <span class="txt"><b>部门后台</b><span>管理控制台</span></span>
+    </a>
+    <div class="tag">CONTENT CONSOLE</div>
+    <nav class="admin-nav">
+      {% set ep = request.endpoint %}
+      <a href="{{ url_for('admin_dashboard') }}" class="{{ 'on' if ep == 'admin_dashboard' }}">总览</a>
+      <a href="{{ url_for('admin_activities') }}" class="{{ 'on' if ep in ['admin_activities','admin_activity_form'] }}">活动管理</a>
+      <a href="{{ url_for('admin_articles') }}" class="{{ 'on' if ep in ['admin_articles','admin_article_form'] }}">新闻动态</a>
+      <a href="{{ url_for('admin_materials') }}" class="{{ 'on' if ep in ['admin_materials','admin_material_form'] }}">材料归档</a>
+      <a href="{{ url_for('admin_timeline') }}" class="{{ 'on' if ep == 'admin_timeline' }}">三下乡流程</a>
+      <a href="{{ url_for('admin_settings') }}" class="{{ 'on' if ep == 'admin_settings' }}">账号与站点</a>
+    </nav>
+    <div style="margin-top:32px;display:flex;flex-direction:column;gap:8px;align-items:stretch">
+      <a class="btn small ghost" href="{{ url_for('index') }}" target="_blank" style="justify-content:center">查看前台</a>
+      <a class="btn small danger" href="{{ url_for('admin_logout') }}" style="justify-content:center">退出登录</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

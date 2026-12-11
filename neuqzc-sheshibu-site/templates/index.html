@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="eyebrow">志愿 · 实践 · 记录</div>
+      <h1>把每一次<em>志愿服务</em><br>都变成看得见的<em>记录</em></h1>
+      <p class="lead">
+        从学期内的志愿活动，到寒暑假“返家乡”与“三下乡”的预答辩、答辩与结项，
+        这里集中保存活动过程、新闻链接与归档材料，也把经验留给下一届。
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url_for('activities') }}">查看活动风采</a>
+        <a class="btn ghost" href="{{ url_for('sanxia') }}">三下乡流程与材料</a>
+      </div>
+    </div>
+    <div class="hero-note">
+      <b>部门职责</b>
+      <span>
+        在校期间各类志愿活动的组织、记录与时长核定；
+        寒暑假“返家乡”“三下乡”社会实践的立项预答辩、正式答辩组织，以及结项材料的收集、审核与归档。
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap stats-inner">
+    <div class="stat">
+      <div class="num">{{ stats.n }}<small>场</small></div>
+      <div class="lab">已归档活动</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ stats.p }}<small>人次</small></div>
+      <div class="lab">累计参与</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ '%.0f'|format(stats.h) }}<small>小时</small></div>
+      <div class="lab">累计服务时长</div>
+    </div>
+    <div class="stat">
+      <div class="num">{{ article_count + material_count }}<small>份</small></div>
+      <div class="lab">推文与归档材料</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>近期活动</h2>
+        <div class="sub">按活动日期倒序，点击进入详情查看过程与数据</div>
+      </div>
+      <a class="more" href="{{ url_for('activities') }}">全部活动</a>
+    </div>
+
+    {% if recent %}
+    <div class="act-grid">
+      {% for a in recent %}
+      <a class="act-card" href="{{ url_for('activity_detail', aid=a.id) }}">
+        <div class="thumb">
+          {% if a.cover %}
+            <img src="{{ url_for('static', filename=a.cover) }}" alt="{{ a.title }}">
+          {% else %}
+            <div class="ph"><b>{{ a.category[0] }}</b><span>{{ a.category }}</span></div>
+          {% endif %}
+        </div>
+        <div><span class="seal">{{ a.category }}</span></div>
+        <h3>{{ a.title }}</h3>
+        <div class="meta">
+          <span>{{ a.act_date or '日期待补' }}</span>
+          <span>{{ a.location or '地点待补' }}</span>
+        </div>
+        <p class="desc">{{ a.summary or '' }}</p>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <b>还没有活动记录</b>
+      {% if static_mode %}活动内容由部门定期整理发布，敬请关注后续更新。{% else %}管理员登录后台即可新增活动，支持上传封面与填写参与人数、服务时长。{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section tight" style="background:linear-gradient(180deg,rgba(244,236,225,.5),transparent)">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>新闻动态</h2>
+        <div class="sub">收录部门与各团队的公众号推文，点击跳转原文</div>
+      </div>
+      <a class="more" href="{{ url_for('news') }}">全部推文</a>
+    </div>
+
+    {% if articles %}
+    <div class="news-list">
+      {% for n in articles %}
+      <a class="news-row" href="{{ n.url }}" target="_blank" rel="noopener">
+        <div class="d">
+          <b>{{ (n.published_at or n.created_at or '')[:10][8:10] }}</b>
+          {{ (n.published_at or n.created_at or '')[:7] }}
+        </div>
+        <div>
+          <h3>{{ n.title }}</h3>
+          <div class="src">{{ n.account or '微信公众号' }}{% if n.note %} · {{ n.note }}{% endif %}</div>
+        </div>
+        <div class="go">阅读原文 →</div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">
+      <b>还没有收录推文</b>
+      {% if static_mode %}推文由部门统一整理后发布，可按公众号名称检索。{% else %}在后台“新闻动态”里粘贴公众号文章链接，即可在这里按时间展示并跳转原文。{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>三下乡 · 从预答辩到结项</h2>
+        <div class="sub">常规流程节点，具体时间以当年通知为准</div>
+      </div>
+      <a class="more" href="{{ url_for('sanxia') }}">进入专题</a>
+    </div>
+    <div class="tl">
+      {% for s in stages %}
+      <div class="tl-item">
+        <h4>{{ s.stage }} · {{ s.title }}</h4>
+        <div class="when">{{ s.timing }}</div>
+        <p>{{ s.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>活动类型分布</h2>
+        <div class="sub">按已归档活动统计，用于年度总结与述职材料</div>
+      </div>
+    </div>
+    <div style="display:grid;gap:14px;max-width:640px">
+      {% for c in by_cat %}
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-2)">
+          <span>{{ c.category }}</span><span>{{ c.c }} 场</span>
+        </div>
+        <div style="height:8px;background:var(--paper-2);border:1px solid var(--line);margin-top:6px">
+          <div style="height:100%;width:{{ (c.c / total_cat * 100)|round(1) }}%;background:var(--red)"></div>
+        </div>
+      </div>
+      {% endfor %}
+      {% if not by_cat %}
+      <div class="empty" style="padding:32px">暂无数据</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

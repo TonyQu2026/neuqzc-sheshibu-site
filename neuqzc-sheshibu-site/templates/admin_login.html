@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理入口 · {{ site_name }}</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-body">
+<div class="login-wrap">
+  <div class="login-card">
+    <span class="mark" style="width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--red);color:var(--red);font-family:var(--serif);border-radius:3px;transform:rotate(-2.5deg)">志愿</span>
+    <h1>管理入口</h1>
+    <p class="sub">{{ college }}{{ site_name }} · 内容管理后台</p>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <form method="post">
+      <div class="field">
+        <label for="user">账号</label>
+        <input id="user" type="text" name="user" value="admin" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">登录</button>
+    </form>
+
+    <div class="login-hint">
+      初始账号 <b>admin</b>，初始密码 <b>zyz2026</b>。<br>
+      登录后请在「账号与站点」里立刻修改密码。
+    </div>
+  </div>
+</div>
+</body>
+</html>

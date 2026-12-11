@@ -1,0 +1,71 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ '编辑材料' if mid else '新增材料' }}{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>{{ '编辑材料' if mid else '新增材料' }}</h1>
+    <div class="sub">可上传文件，也可只填外部链接（网盘、飞书文档等）</div>
+  </div>
+  <a class="btn ghost" href="{{ url_for('admin_materials') }}">返回列表</a>
+</div>
+
+<form class="panel" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="field full">
+      <label for="title">材料名称 *</label>
+      <input id="title" type="text" name="title" value="{{ data.get('title','') }}" required
+             placeholder="例如：2026 年暑期三下乡结项报告模板">
+    </div>
+    <div class="field">
+      <label for="mtype">类型</label>
+      <select id="mtype" name="mtype">
+        {% for t in material_types %}
+        <option value="{{ t }}" {{ 'selected' if data.get('mtype') == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="year">年份</label>
+      <input id="year" type="number" name="year" min="2015" max="2100"
+             value="{{ data.get('year') or current_year }}">
+    </div>
+    <div class="field">
+      <label for="term">学期</label>
+      <select id="term" name="term">
+        {% set cur = data.get('term') or '学期' %}
+        {% for t in ['学期', '寒假', '暑假'] %}
+        <option value="{{ t }}" {{ 'selected' if cur == t }}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="file">上传文件</label>
+      <input id="file" type="file" name="file"
+             accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.7z,image/*">
+      <span class="hint">支持 PDF/Word/Excel/PPT/压缩包/图片，单个不超过 60MB。</span>
+    </div>
+    <div class="field full">
+      <label for="external_url">外部链接（可选）</label>
+      <input id="external_url" type="url" name="external_url" value="{{ data.get('external_url') or '' }}"
+             placeholder="https://... 没有上传文件时填写">
+    </div>
+    <div class="field full">
+      <label for="note">说明（可选）</label>
+      <input id="note" type="text" name="note" value="{{ data.get('note','') }}"
+             placeholder="例如：含填写示例，先看第 2 页">
+    </div>
+  </div>
+
+  {% if data.get('file_path') %}
+  <div style="margin-top:16px;font-size:13.5px;color:var(--muted)">
+    当前文件：<a href="{{ url_for('static', filename=data.get('file_path')) }}" target="_blank">查看已上传文件</a>
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <button class="btn" type="submit">保存</button>
+    <a class="btn ghost" href="{{ url_for('admin_materials') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

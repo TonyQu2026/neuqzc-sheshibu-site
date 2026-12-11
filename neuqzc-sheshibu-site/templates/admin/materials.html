@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% block title %}材料归档{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>材料归档</h1>
+    <div class="sub">共 {{ rows|length }} 份，支持上传文件或填写外部链接</div>
+  </div>
+  <a class="btn" href="{{ url_for('admin_material_form') }}">新增材料</a>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead><tr><th>材料名称</th><th>类型</th><th>年份</th><th>学期</th><th>存放</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="t">{{ r.title }}{% if r.is_sample %}<span class="badge-sample">示例</span>{% endif %}</td>
+        <td>{{ r.mtype }}</td>
+        <td>{{ r.year or '—' }}</td>
+        <td>{{ r.term or '—' }}</td>
+        <td style="font-size:13px;color:var(--muted)">
+          {% if r.file_path %}本地文件{% elif r.external_url %}外部链接{% else %}未上传{% endif %}
+        </td>
+        <td class="ops">
+          <a class="btn small ghost" href="{{ url_for('admin_material_form', mid=r.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin_material_delete', mid=r.id) }}"
+                onsubmit="return confirm('删除这份材料记录？已上传的文件不会自动删除。')">
+            <button class="btn small danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:var(--muted)">还没有材料，点右上角新增。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>归档建议</h2>
+  <p style="font-size:14px;color:var(--ink-2);margin:0">
+    按「年份 + 类型」命名，例如「2026 年三下乡结项材料模板」；名册类含个人信息的文件不要上传公开站点，
+    只归档可公开的通知与模板。
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ '编辑推文' if aid else '新增推文' }}{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>{{ '编辑推文' if aid else '新增推文' }}</h1>
+    <div class="sub">只存链接与题录，不在本站转载全文</div>
+  </div>
+  <a class="btn ghost" href="{{ url_for('admin_articles') }}">返回列表</a>
+</div>
+
+<form class="panel" method="post">
+  <div class="form-grid">
+    <div class="field full">
+      <label for="url">公众号文章链接 *</label>
+      <input id="url" type="url" name="url" value="{{ data.get('url','') }}" required
+             placeholder="https://mp.weixin.qq.com/s/...">
+      <span class="hint">必须是完整链接；微信内「…」→ 复制链接即可。</span>
+    </div>
+    <div class="field full">
+      <label for="title">文章标题 *</label>
+      <input id="title" type="text" name="title" value="{{ data.get('title','') }}" required>
+    </div>
+    <div class="field">
+      <label for="account">公众号名称</label>
+      <input id="account" type="text" name="account" value="{{ data.get('account','') }}"
+             placeholder="例如：东秦资源与材料学院">
+    </div>
+    <div class="field">
+      <label for="published_at">发布日期</label>
+      <input id="published_at" type="date" name="published_at" value="{{ data.get('published_at') or '' }}">
+    </div>
+    <div class="field full">
+      <label for="note">备注（可选）</label>
+      <input id="note" type="text" name="note" value="{{ data.get('note','') }}"
+             placeholder="例如：三下乡结项成果 / 防艾系列活动">
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="btn" type="submit">保存</button>
+    <a class="btn ghost" href="{{ url_for('admin_articles') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

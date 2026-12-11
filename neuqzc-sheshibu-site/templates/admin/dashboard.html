@@ -1,0 +1,71 @@
+{% extends "admin/base.html" %}
+{% block title %}总览{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>内容总览</h1>
+    <div class="sub">维护活动、推文与归档材料，前台即时更新</div>
+  </div>
+  <a class="btn" href="{{ url_for('admin_activity_form') }}">新增活动</a>
+</div>
+
+{% if must_change %}
+<div class="flash err">
+  还在使用初始密码，请先到 <a href="{{ url_for('admin_settings') }}" style="text-decoration:underline">账号与站点</a> 修改。
+</div>
+{% endif %}
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px">
+  <div class="panel" style="margin:0">
+    <div style="font-size:12.5px;color:var(--muted);letter-spacing:.08em">活动</div>
+    <div style="font-family:var(--serif);font-size:34px;color:var(--red);line-height:1.2">{{ counts.activities }}</div>
+    <a href="{{ url_for('admin_activities') }}" style="font-size:13px">管理 →</a>
+  </div>
+  <div class="panel" style="margin:0">
+    <div style="font-size:12.5px;color:var(--muted);letter-spacing:.08em">推文</div>
+    <div style="font-family:var(--serif);font-size:34px;color:var(--red);line-height:1.2">{{ counts.articles }}</div>
+    <a href="{{ url_for('admin_articles') }}" style="font-size:13px">管理 →</a>
+  </div>
+  <div class="panel" style="margin:0">
+    <div style="font-size:12.5px;color:var(--muted);letter-spacing:.08em">材料</div>
+    <div style="font-family:var(--serif);font-size:34px;color:var(--red);line-height:1.2">{{ counts.materials }}</div>
+    <a href="{{ url_for('admin_materials') }}" style="font-size:13px">管理 →</a>
+  </div>
+  <div class="panel" style="margin:0">
+    <div style="font-size:12.5px;color:var(--muted);letter-spacing:.08em">流程节点</div>
+    <div style="font-family:var(--serif);font-size:34px;color:var(--red);line-height:1.2">{{ counts.timeline }}</div>
+    <a href="{{ url_for('admin_timeline') }}" style="font-size:13px">管理 →</a>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>最近录入的活动</h2>
+  <table class="data-table">
+    <thead><tr><th>名称</th><th>分类</th><th>日期</th><th>参与</th></tr></thead>
+    <tbody>
+      {% for r in recent %}
+      <tr>
+        <td class="t">{{ r.title }}{% if r.is_sample %}<span class="badge-sample">示例</span>{% endif %}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.act_date or '—' }}</td>
+        <td>{{ r.participants }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" style="color:var(--muted)">还没有记录</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>示例数据</h2>
+  <p style="font-size:14px;color:var(--ink-2);margin:0 0 14px">
+    首次启动时写入了 6 条带「示例」标记的活动，用于确认版式。录入真实内容前可以一键清空。
+  </p>
+  <form method="post" action="{{ url_for('admin_clear_samples') }}"
+        onsubmit="return confirm('确定删除所有示例活动与示例材料？此操作不可撤销。')">
+    <button class="btn danger small" type="submit">清空示例数据</button>
+  </form>
+</div>
+{% endblock %}

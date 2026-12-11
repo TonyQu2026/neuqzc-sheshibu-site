@@ -1,0 +1,76 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ '编辑活动' if aid else '新增活动' }}{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>{{ '编辑活动' if aid else '新增活动' }}</h1>
+    <div class="sub">填写事实信息即可，摘要会显示在卡片上，正文显示在详情页</div>
+  </div>
+  <a class="btn ghost" href="{{ url_for('admin_activities') }}">返回列表</a>
+</div>
+
+<form class="panel" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="field full">
+      <label for="title">活动名称 *</label>
+      <input id="title" type="text" name="title" value="{{ data.get('title','') }}" required
+             placeholder="例如：校园落叶清扫志愿服务">
+    </div>
+    <div class="field">
+      <label for="category">分类</label>
+      <select id="category" name="category">
+        {% for c in categories %}
+        <option value="{{ c }}" {{ 'selected' if data.get('category') == c }}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="act_date">活动日期</label>
+      <input id="act_date" type="date" name="act_date" value="{{ data.get('act_date') or '' }}">
+    </div>
+    <div class="field">
+      <label for="location">活动地点</label>
+      <input id="location" type="text" name="location" value="{{ data.get('location','') }}"
+             placeholder="例如：校图书馆 / 海港区某社区">
+    </div>
+    <div class="field">
+      <label for="participants">参与人次</label>
+      <input id="participants" type="number" name="participants" min="0"
+             value="{{ data.get('participants') or 0 }}">
+    </div>
+    <div class="field">
+      <label for="service_hours">服务时长（小时/人）</label>
+      <input id="service_hours" type="number" name="service_hours" min="0" step="0.5"
+             value="{{ data.get('service_hours') or 0 }}">
+    </div>
+    <div class="field">
+      <label for="cover">封面图</label>
+      <input id="cover" type="file" name="cover" accept="image/*">
+      <span class="hint">建议 4:3 横图，单张不超过 5MB；不上传则显示分类占位。</span>
+    </div>
+    <div class="field full">
+      <label for="summary">一句话摘要</label>
+      <input id="summary" type="text" name="summary" value="{{ data.get('summary','') }}"
+             placeholder="活动做了什么、解决了什么问题，30 字以内最好">
+    </div>
+    <div class="field full">
+      <label for="content">活动详情</label>
+      <textarea id="content" name="content" placeholder="按段落写：怎么组织的、现场情况、结果与反馈。换行即分段。">{{ data.get('content','') }}</textarea>
+      <span class="hint">不需要写标题，直接写正文段落。</span>
+    </div>
+  </div>
+
+  {% if data.get('cover') %}
+  <div style="margin-top:18px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">当前封面</div>
+    <img src="{{ url_for('static', filename=data.get('cover')) }}" alt="当前封面" style="max-width:280px;border:1px solid var(--line)">
+  </div>
+  {% endif %}
+
+  <div class="form-actions">
+    <button class="btn" type="submit">保存</button>
+    <a class="btn ghost" href="{{ url_for('admin_activities') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

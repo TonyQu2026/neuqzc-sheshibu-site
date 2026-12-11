@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}三下乡专题{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>返家乡 · 三下乡 社会实践</h2>
+        <div class="sub">从立项预答辩到结项归档的完整流程，时间以当年通知为准</div>
+      </div>
+      <a class="more" href="{{ url_for('archive') }}">材料归档</a>
+    </div>
+
+    {% set marks = {'预答辩':'01 / 立项把关','答辩':'02 / 正式评审','结项':'03 / 成果归档'} %}
+    {% for stage in stages %}
+      {% if grouped[stage] %}
+      <div class="stage-block">
+        <div class="stage-title">
+          <span class="num">{{ marks[stage].split(' / ')[0] }}</span>
+          <h3>{{ stage }}</h3>
+          <span style="font-size:13px;color:var(--muted)">{{ marks[stage].split(' / ')[1] }}</span>
+        </div>
+        <div class="tl">
+          {% for item in grouped[stage] %}
+          <div class="tl-item">
+            <h4>{{ item.title }}</h4>
+            <div class="when">{{ item.timing }}</div>
+            <p>{{ item.description }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section tight" style="background:linear-gradient(180deg,rgba(244,236,225,.5),transparent)">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>材料清单</h2>
+        <div class="sub">常规要求整理，具体以学院当年通知为准</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px" class="mat-cols">
+      <div class="panel" style="margin:0">
+        <h2>预答辩阶段</h2>
+        <ul class="prose" style="margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2)">
+          <li>项目申报书（选题背景、目标、方案）</li>
+          <li>团队名单与分工</li>
+          <li>初步行程与安全预案</li>
+          <li>经费预算表</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin:0">
+        <h2>答辩阶段</h2>
+        <ul class="prose" style="margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2)">
+          <li>答辩 PPT（5—8 分钟）</li>
+          <li>修改后的实施方案</li>
+          <li>指导教师意见</li>
+          <li>接收单位联系函 / 介绍信</li>
+        </ul>
+      </div>
+      <div class="panel" style="margin:0">
+        <h2>结项阶段</h2>
+        <ul class="prose" style="margin:0;padding-left:18px;font-size:14.5px;color:var(--ink-2)">
+          <li>结项报告与成果附件</li>
+          <li>过程图文日志与影像素材</li>
+          <li>经费决算与票据</li>
+          <li>宣传成果（推文、报道链接）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if mats %}
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2 style="font-size:22px">相关材料下载</h2></div>
+      <a class="more" href="{{ url_for('archive') }}">全部归档</a>
+    </div>
+    <div class="table-wrap">
+      {% for m in mats %}
+      <div class="frow">
+        <div class="t">{{ m.title }}<span>{{ m.note or '' }}</span></div>
+        <div class="ty">{{ m.mtype }}</div>
+        <div class="yr">{{ m.year or '—' }}</div>
+        <div>
+          {% if m.file_path or m.external_url %}
+            <a class="btn small ghost" href="{{ url_for('download', mid=m.id) }}">下载</a>
+          {% else %}
+            <span style="font-size:13px;color:var(--muted)">待上传</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if acts %}
+<section class="section tight">
+  <div class="wrap">
+    <div class="section-head">
+      <div><h2 style="font-size:22px">往期实践</h2></div>
+      <a class="more" href="{{ url_for('activities', cat='三下乡') }}">更多</a>
+    </div>
+    <div class="act-grid">
+      {% for a in acts %}
+      <a class="act-card" href="{{ url_for('activity_detail', aid=a.id) }}">
+        <div class="thumb">
+          {% if a.cover %}<img src="{{ url_for('static', filename=a.cover) }}" alt="{{ a.title }}">
+          {% else %}<div class="ph"><b>{{ a.category[0] }}</b><span>{{ a.category }}</span></div>{% endif %}
+        </div>
+        <h3>{{ a.title }}</h3>
+        <div class="meta"><span>{{ a.act_date or '' }}</span><span>{{ a.location or '' }}</span></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<style>
+@media (max-width: 900px) { .mat-cols { grid-template-columns: 1fr !important; } }
+</style>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+{% block title %}新闻动态{% endblock %}
+
+{% block content %}
+<div class="admin-head">
+  <div>
+    <h1>新闻动态</h1>
+    <div class="sub">粘贴公众号文章链接即可收录，前台点击跳转原文</div>
+  </div>
+  <a class="btn" href="{{ url_for('admin_article_form') }}">新增推文</a>
+</div>
+
+<div class="panel">
+  <table class="data-table">
+    <thead><tr><th>标题</th><th>公众号</th><th>发布日期</th><th>链接</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="t">{{ r.title }}{% if r.is_sample %}<span class="badge-sample">示例</span>{% endif %}</td>
+        <td>{{ r.account or '—' }}</td>
+        <td>{{ r.published_at or '—' }}</td>
+        <td><a href="{{ r.url }}" target="_blank" rel="noopener" style="font-size:13px">打开原文</a></td>
+        <td class="ops">
+          <a class="btn small ghost" href="{{ url_for('admin_article_form', aid=r.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('admin_article_delete', aid=r.id) }}"
+                onsubmit="return confirm('删除这条推文记录？')">
+            <button class="btn small danger" type="submit">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="color:var(--muted)">还没有推文，点右上角新增。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>怎么收录一篇公众号推文</h2>
+  <p style="font-size:14px;color:var(--ink-2);margin:0">
+    在微信里打开文章 → 右上角「…」→ 复制链接 → 粘贴到新增页的链接框；标题、公众号名称、发布日期按文章页面填写。
+    公众号链接会失效或需要登录时，建议同时把正文截图存入「材料归档」。
+  </p>
+</div>
+{% endblock %}
